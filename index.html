@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080808" />
+  <meta name="description" content="Viseon — Panel de Control de Vigilancia Inteligente" />
+  <title>VISEON</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Tenor+Sans&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">V</span>
+      <span class="logo-text">ISEON</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Panel</span>
+      </button>
+      <button class="nav-item" data-view="cameras" onclick="switchView('cameras', this)">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Cámaras</span>
+      </button>
+      <button class="nav-item" data-view="alerts" onclick="switchView('alerts', this)">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Alertas</span>
+        <span class="badge" id="alert-badge">0</span>
+      </button>
+      <button class="nav-item" data-view="events" onclick="switchView('events', this)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Eventos</span>
+      </button>
+      <button class="nav-item" data-view="settings" onclick="switchView('settings', this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Config</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot online"></div>
+      <span class="status-text">Sistema activo</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="view-title">PANEL DE CONTROL</div>
+      <div class="topbar-right">
+        <div class="time-display" id="clock"></div>
+        <div class="connection-status" id="conn-status">
+          <span class="pulse-dot"></span>
+          <span id="conn-text">En línea</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW: DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-cameras">1/4</div>
+          <div class="stat-label">Cámaras activas</div>
+        </div>
+        <div class="stat-card alert-stat" id="stat-alert-card">
+          <div class="stat-value" id="stat-alerts">0</div>
+          <div class="stat-label">Alertas hoy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-events">0</div>
+          <div class="stat-label">Eventos detectados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-uptime">00:00:00</div>
+          <div class="stat-label">Tiempo activo</div>
+        </div>
+      </div>
+
+      <div class="camera-grid" id="camera-grid-dashboard">
+        <!-- Camera slots generados por JS -->
+      </div>
+
+      <div class="event-log-section">
+        <div class="section-header">
+          <h2>REGISTRO DE EVENTOS</h2>
+          <button class="btn-ghost" onclick="clearLog()">Limpiar</button>
+        </div>
+        <div class="event-log" id="event-log">
+          <div class="log-empty">Sin eventos recientes</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: CAMERAS -->
+    <section class="view" id="view-cameras">
+      <div class="camera-grid large" id="camera-grid-cameras"></div>
+    </section>
+
+    <!-- VIEW: ALERTS -->
+    <section class="view" id="view-alerts">
+      <div class="alerts-header">
+        <h2>HISTORIAL DE ALERTAS</h2>
+        <button class="btn-ghost" onclick="clearAlerts()">Limpiar todo</button>
+      </div>
+      <div class="alerts-list" id="alerts-list">
+        <div class="log-empty">Sin alertas registradas</div>
+      </div>
+    </section>
+
+    <!-- VIEW: EVENTS -->
+    <section class="view" id="view-events">
+      <div class="events-header">
+        <h2>ANÁLISIS DE EVENTOS</h2>
+      </div>
+      <div class="events-chart-area">
+        <div class="chart-label">Detecciones en las últimas 24h</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+      <div class="event-types">
+        <div class="event-type-card" id="et-punch">
+          <div class="et-icon">✊</div>
+          <div class="et-count" id="count-punch">0</div>
+          <div class="et-label">Puñetazos</div>
+        </div>
+        <div class="event-type-card" id="et-fight">
+          <div class="et-icon">⚡</div>
+          <div class="et-count" id="count-fight">0</div>
+          <div class="et-label">Peleas</div>
+        </div>
+        <div class="event-type-card" id="et-proximity">
+          <div class="et-icon">◎</div>
+          <div class="et-count" id="count-proximity">0</div>
+          <div class="et-label">Proxemia</div>
+        </div>
+        <div class="event-type-card" id="et-theft">
+          <div class="et-icon">◈</div>
+          <div class="et-count" id="count-theft">0</div>
+          <div class="et-label">Robos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: SETTINGS -->
+    <section class="view" id="view-settings">
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>CONEXIÓN DE CÁMARAS</h3>
+          <div class="setting-row">
+            <label>URL de stream (Cámara 1)</label>
+            <input type="text" class="setting-input" id="cam1-url" placeholder="http://192.168.x.x:port/stream" />
+          </div>
+          <div class="setting-row">
+            <label>Protocolo</label>
+            <select class="setting-select" id="cam1-protocol">
+              <option value="http">HTTP (DroidCam / IP Webcam)</option>
+              <option value="rtsp">RTSP</option>
+              <option value="ws">WebSocket</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="connectCamera(1)">Conectar Cámara 1</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>SENSIBILIDAD DE DETECCIÓN</h3>
+          <div class="setting-row">
+            <label>Umbral de puñetazo horizontal</label>
+            <div class="slider-row">
+              <input type="range" min="5" max="30" value="15" class="slider" id="threshold-h" oninput="updateThreshold('h', this.value)" />
+              <span class="slider-val" id="val-h">15</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label>Umbral de aceleración vertical</label>
+            <div class="slider-row">
+              <input type="range" min="5" max="30" value="20" class="slider" id="threshold-v" oninput="updateThreshold('v', this.value)" />
+              <span class="slider-val" id="val-v">20</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label>Frames consecutivos requeridos</label>
+            <div class="slider-row">
+              <input type="range" min="1" max="5" value="2" class="slider" id="threshold-f" oninput="updateThreshold('f', this.value)" />
+              <span class="slider-val" id="val-f">2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>NOTIFICACIONES</h3>
+          <div class="toggle-row">
+            <label>Alertas sonoras</label>
+            <div class="toggle" id="toggle-sound" onclick="toggleSetting('sound')">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label>Notificaciones push</label>
+            <div class="toggle active" id="toggle-push" onclick="toggleSetting('push')">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label>Guardar clips de alerta</label>
+            <div class="toggle active" id="toggle-clips" onclick="toggleSetting('clips')">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>SOBRE VISEON</h3>
+          <div class="about-info">
+            <div class="about-version">v0.1.0 — Beta</div>
+            <p>Sistema de vigilancia inteligente basado en análisis biomecánico y proxemia. Detección de violencia en tiempo real mediante visión artificial.</p>
+            <div class="about-tech">
+              <span>MediaPipe</span>
+              <span>OpenCV</span>
+              <span>Python</span>
+              <span>PWA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALERT OVERLAY -->
+  <div class="alert-overlay" id="alert-overlay">
+    <div class="alert-modal">
+      <div class="alert-icon">!</div>
+      <div class="alert-type" id="overlay-type">PUÑETAZO DETECTADO</div>
+      <div class="alert-cam" id="overlay-cam">Cámara 1</div>
+      <div class="alert-time" id="overlay-time"></div>
+      <button class="btn-dismiss" onclick="dismissAlert()">RECONOCER</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
